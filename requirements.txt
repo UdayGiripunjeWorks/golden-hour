@@ -1,0 +1,5 @@
+# Libraries for Golden Hour. New ones get added here stage by stage.
+# Install with:  python -m pip install -r requirements.txt
+
+google-genai      # official Google library for calling Gemini
+python-dotenv     # reads the secret API key from the .env file

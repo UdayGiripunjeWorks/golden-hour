@@ -1,0 +1,16 @@
+# Secret keys - NEVER upload these
+.env
+
+# Virtual environment (big, and anyone can recreate it from requirements.txt)
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Editor settings
+.vscode/
+.idea/
+
+# Real case evidence must never go to GitHub (fake test cases are fine)
+cases/
