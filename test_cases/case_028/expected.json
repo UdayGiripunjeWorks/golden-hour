@@ -1,0 +1,9 @@
+{
+  "scam_type": "investment",
+  "amount": 100000,
+  "date": "2026-11-22",
+  "payment_type": "RTGS",
+  "reference_number": "AXISR52026112200123",
+  "recipient_upi_id": null,
+  "note": "IPO allotment group; amount in words ('1 लाख')"
+}

@@ -1,0 +1,9 @@
+{
+  "scam_type": "kyc_phishing",
+  "amount": 24999,
+  "date": "2026-11-28",
+  "payment_type": "UPI",
+  "reference_number": "634910123450",
+  "recipient_upi_id": "helpdesk.care@axl",
+  "note": "Fake customer-care number found on Google"
+}

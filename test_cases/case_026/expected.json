@@ -1,0 +1,9 @@
+{
+  "scam_type": "malicious_app",
+  "amount": 25000,
+  "date": "2026-11-27",
+  "payment_type": "UPI",
+  "reference_number": "634916789016",
+  "recipient_upi_id": "farmer.help@ybl",
+  "note": "Fake PM Kisan APK; district co-operative bank"
+}

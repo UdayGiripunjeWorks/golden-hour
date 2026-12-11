@@ -1,0 +1,9 @@
+{
+  "scam_type": "upi_fraud",
+  "amount": 8000,
+  "date": "2026-12-06",
+  "payment_type": "UPI",
+  "reference_number": "634905678905",
+  "recipient_upi_id": "rentflat.army@okaxis",
+  "note": "Fake army landlord; bank SMS in Hindi"
+}

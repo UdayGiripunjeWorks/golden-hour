@@ -1,0 +1,9 @@
+{
+  "scam_type": "upi_fraud",
+  "amount": 5000,
+  "date": "2026-12-04",
+  "payment_type": "UPI",
+  "reference_number": "634903456783",
+  "recipient_upi_id": "9876501234@ybl",
+  "note": "Shopkeeper 'sent by mistake' trick; UPI ID is a phone number"
+}

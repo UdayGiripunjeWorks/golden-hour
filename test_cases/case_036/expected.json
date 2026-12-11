@@ -1,0 +1,9 @@
+{
+  "scam_type": "job_task",
+  "amount": 2500,
+  "date": "2026-12-06",
+  "payment_type": "UPI",
+  "reference_number": "634923456789",
+  "recipient_upi_id": "jobs.dataentry@paytm",
+  "note": "Work-from-home registration fee"
+}

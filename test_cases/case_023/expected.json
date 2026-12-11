@@ -1,0 +1,9 @@
+{
+  "scam_type": "malicious_app",
+  "amount": 24990,
+  "date": "2026-12-02",
+  "payment_type": "IMPS",
+  "reference_number": "634913456783",
+  "recipient_upi_id": null,
+  "note": "Wedding-card APK; one of three debits; victim says they did NOT share an OTP"
+}

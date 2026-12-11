@@ -1,0 +1,9 @@
+{
+  "scam_type": "malicious_app",
+  "amount": 18750,
+  "date": "2026-11-29",
+  "payment_type": "UPI",
+  "reference_number": "634915678905",
+  "recipient_upi_id": null,
+  "note": "Fake MSEDCL power-cut message, then a remote-access app"
+}

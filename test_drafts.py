@@ -41,6 +41,12 @@ CHECKS = [
      len(find_sensitive_claims("I provided the OTP to the caller.")) == 1),
     ("being ASKED for the OTP is not flagged",
      find_sensitive_claims("They asked for my card details and the OTP.") == []),
+    ("Stage 6: '9.30 वाजता' allows '9:30 PM'",
+     find_invented_facts("The message said power would be cut at 9:30 PM.", "रात्री 9.30 वाजता लाईट कापली जाईल") == []),
+    ("Stage 6: '10 हजार' allows '10,000'",
+     find_invented_facts("Now they are asking for 10,000 more.", "आता ते अजून 10 हजार मागत आहेत") == []),
+    ("Stage 6: '10 हजार' does not allow 20,000",
+     any("20000" in p for p in find_invented_facts("They asked for 20,000.", "अजून 10 हजार मागत आहेत"))),
     ("bank letter never promises recovery",
      "guarantee" not in bank_letter(FACTS, {}, "x").lower()
      and "will get" not in bank_letter(FACTS, {}, "x").lower()),

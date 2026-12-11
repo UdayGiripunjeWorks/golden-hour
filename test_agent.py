@@ -168,6 +168,25 @@ run_turn(state, story, planner_from(step(
     Action(tool="ask_user", field="amount", question="किती पैसे गेले?"))))
 check("'काल' (yesterday) is accepted as a date", state.facts.get("date", {}).get("value") == YESTERDAY)
 
+# 17. Stage 6: amounts written in words are accepted; a different amount still is not.
+state, story = new_state(story="त्याने सांगितले 35 हजार ॲडव्हान्स द्या. I transferred 4.8 lakh.", language="mr")
+run_turn(state, story, planner_from(step(
+    Action(tool="record_fact", field="amount", value="35000", quote="35 हजार ॲडव्हान्स द्या"),
+    Action(tool="ask_user", field="date", question="पैसे कोणत्या तारखेला गेले?"))))
+ok_words = state.facts.get("amount", {}).get("value") == "35000"
+state, story = new_state(story="I transferred 4.8 lakh.")
+run_turn(state, story, planner_from(step(
+    Action(tool="record_fact", field="amount", value="48000", quote="I transferred 4.8 lakh"),
+    Action(tool="ask_user", field="date", question="When?"))))
+check("'35 हजार' accepted as 35000, but 48000 for '4.8 lakh' refused", ok_words and "amount" not in state.facts)
+
+# 18. Stage 6: a quote that only differs by punctuation is accepted.
+state, story = new_state(story='Caller said: "I am from ED." My name is used in money laundering.')
+run_turn(state, story, planner_from(step(
+    Action(tool="set_scam_type", scam_type="digital_arrest", quote="Caller said I am from ED"),
+    Action(tool="ask_user", field="amount", question="How much money was taken?"))))
+check("quote differing only in punctuation is accepted", state.scam_type == "digital_arrest")
+
 # 15. Language detection (the Marathi chat that got an English question).
 check("language detection: Marathi, Hindi, English",
       detect_language("मला CBI कडून व्हिडिओ कॉल आला आणि मी पैसे पाठवले") == "mr"

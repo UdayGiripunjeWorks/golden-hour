@@ -37,9 +37,11 @@ class VictimInfo:
 
 # Labels in front of transaction references. Numbers right after these are KEPT.
 REFERENCE_LABEL = re.compile(
-    r"(?i)\b(utr|ref(?:erence)?|refno|upi\s*ref|transaction\s*id|txn\s*id|imps|neft|rtgs"
-    r"|संदर्भ\s*क्र|रेफ़?)(?:\s*(?:no|number|id)\b)?\.?\s*[:#\-]?\s*(?=[A-Za-z]*\d)([A-Za-z0-9]{8,22})"
+    r"(?i)\b(utr|rrn|ref(?:erence)?|refno|upi\s*ref|transaction\s*id|txn\s*id|imps|neft|rtgs"
+    r"|upi/(?:dr|cr|p2m|p2a)|संदर्भ\s*क्र|रेफ़?)(?:\s*(?:no|number|id)\b)?\.?\s*[:#\-/]?\s*"
+    r"(?=[A-Za-z]*\d)([A-Za-z0-9]{8,22})"
 )
+# (Stage 6 added "rrn", "upi/dr/..." and "/" as a separator: real formats that hid the UTR.)
 
 # Words that mean "the money went TO this" (scammer side) or "FROM this" (victim side).
 TO_WORDS = re.compile(r"(?i)(\bto\b|credited to|paid to|beneficiary|प्राप्तकर्ता|को\b|ला\b)")

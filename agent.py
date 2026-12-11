@@ -24,6 +24,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from amounts import spoken_amounts
 from masking import VictimInfo, mask_text
 
 MAX_STEPS_PER_TURN = 3   # AI calls per victim answer
@@ -36,6 +37,8 @@ SCAM_TYPES = {
     "investment": "trading, crypto or investment group or app promising high returns",
     "digital_arrest": "fake police, CBI, customs or court officer threatening arrest, often on video call",
     "job_task": "part-time job, likes or reviews 'tasks', then asks to pay for more tasks",
+    "malicious_app": "a file or link installed on the phone (wedding card, RTO challan, electricity bill, "
+                     "PM Kisan or bank 'update' APK), then money taken WITHOUT the victim paying",
     "sextortion": "threat to share private photos or videos unless paid",
     "loan_app": "instant loan app harassment or fake loan fees",
     "other": "a scam that fits none of the above",
@@ -186,7 +189,12 @@ class AgentState:
 
 
 def _norm(text: str) -> str:
-    return re.sub(r"\s+", " ", (text or "").translate(DEVANAGARI_DIGITS).replace(",", "")).strip().lower()
+    """Lower-case, standard digits, no commas or punctuation, single spaces. Used to compare a
+    quote with the victim's words, so a missing full stop or quote mark does not reject it
+    (Stage 6: 3 correct quotes were refused over punctuation)."""
+    text = (text or "").translate(DEVANAGARI_DIGITS).replace(",", "")
+    text = re.sub(r"[.!?;:\"'“”‘’()।\-]", " ", text)
+    return re.sub(r"\s+", " ", text).strip().lower()
 
 
 def _digits(text: str) -> str:
@@ -215,7 +223,9 @@ def _check_value(field, value, quote):
             return "amount must be a number"
         if amount <= 0:
             return "amount must be more than 0"
-        if _digits(str(int(amount))) not in _digits(quote):
+        written_as_digits = _digits(str(int(amount))) in _digits(quote)
+        written_in_words = round(amount) in spoken_amounts(quote)   # "35 हजार", "4.8 lakh"
+        if not (written_as_digits or written_in_words):
             return "the amount is not in the quoted words"
     elif field == "date":
         try:

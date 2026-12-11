@@ -17,6 +17,7 @@ from datetime import date
 
 from pydantic import BaseModel
 
+from amounts import spoken_amounts
 from gemini_client import ask_gemini
 from masking import VictimInfo, mask_text, unmask
 
@@ -150,6 +151,11 @@ def _numbers(text: str) -> set[str]:
 
 def allowed_numbers(source_text: str) -> set[str]:
     numbers = _numbers(source_text)
+    # "9.30 वाजता" may become "9:30 PM": allow the parts of decimals and times (Stage 6, case_025).
+    for whole, part in re.findall(r"(\d+)[.:](\d+)", source_text.translate(DEVANAGARI_DIGITS)):
+        numbers.update({whole.lstrip("0") or "0", part.lstrip("0") or "0"})
+    # "10 हजार" may become "10,000": allow amounts written in words (Stage 6, case_030).
+    numbers.update(str(n) for n in spoken_amounts(source_text))
     # A date 2026-11-28 may be written as "28 November 2026": allow its parts too.
     for year, month, day in re.findall(r"(\d{4})-(\d{2})-(\d{2})", source_text):
         numbers.update({year, str(int(month)), str(int(day))})

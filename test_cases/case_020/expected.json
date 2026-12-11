@@ -1,0 +1,9 @@
+{
+  "scam_type": "upi_fraud",
+  "amount": 20000,
+  "date": "2026-12-10",
+  "payment_type": "UPI",
+  "reference_number": "634909012349",
+  "recipient_upi_id": null,
+  "note": "Fake buffalo sale"
+}

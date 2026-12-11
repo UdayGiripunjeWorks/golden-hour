@@ -1,0 +1,9 @@
+{
+  "scam_type": "upi_fraud",
+  "amount": 12500,
+  "date": "2026-12-03",
+  "payment_type": "UPI",
+  "reference_number": "634902345672",
+  "recipient_upi_id": "gajanantraders77@ybl",
+  "note": "Farmer selling soybean; QR 'to receive money'"
+}

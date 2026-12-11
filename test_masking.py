@@ -95,6 +95,18 @@ TESTS = [
         "kept": ["634009871234", "XX9910"],
     },
     {
+        "name": "Stage 6: statement-style UPI/DR/<ref>/ narration",
+        "text": "A/c XX4821 debited Rs 2,000.00 on 07-12-26 UPI/DR/634906789016/CASHBACK/YESB/cashback.reward@ybl",
+        "hidden": ["XX4821"],
+        "kept": ["634906789016", "cashback.reward@ybl"],
+    },
+    {
+        "name": "Stage 6: 'RRN:' label and 'IMPS/<ref>/'",
+        "text": "Rs.15,000.00 debited from A/c **4821. RRN:634907890127. Also IMPS/634914567894/ to A/c XXXX2290",
+        "hidden": ["**4821"],
+        "kept": ["634907890127", "634914567894"],
+    },
+    {
         "name": "Aadhaar without spaces (found by its checksum)",
         "text": f"KYC pending for {AADHAAR}. Update now.",
         "hidden": [AADHAAR],

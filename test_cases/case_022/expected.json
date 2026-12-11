@@ -1,0 +1,9 @@
+{
+  "scam_type": "kyc_phishing",
+  "amount": 9850,
+  "date": "2026-12-01",
+  "payment_type": "UPI",
+  "reference_number": "634912345672",
+  "recipient_upi_id": "sbi.kyc.update@okhdfcbank",
+  "note": "PAN/KYC update link"
+}

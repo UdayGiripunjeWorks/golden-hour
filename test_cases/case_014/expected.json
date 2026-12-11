@@ -1,0 +1,9 @@
+{
+  "scam_type": "upi_fraud",
+  "amount": 35000,
+  "date": "2026-12-05",
+  "payment_type": "IMPS",
+  "reference_number": "634904567894",
+  "recipient_upi_id": null,
+  "note": "Forwarded SMS with a larger balance as a distractor; amount in words ('35 हजार')"
+}

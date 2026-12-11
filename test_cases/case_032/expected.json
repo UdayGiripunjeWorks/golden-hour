@@ -1,0 +1,9 @@
+{
+  "scam_type": "digital_arrest",
+  "amount": 40000,
+  "date": "2026-11-18",
+  "payment_type": "IMPS",
+  "reference_number": "634920123456",
+  "recipient_upi_id": null,
+  "note": "TRAI SIM-misuse digital arrest; Marathi digits"
+}

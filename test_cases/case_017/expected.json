@@ -1,0 +1,9 @@
+{
+  "scam_type": "upi_fraud",
+  "amount": 2000,
+  "date": "2026-12-07",
+  "payment_type": "UPI",
+  "reference_number": "634906789016",
+  "recipient_upi_id": "cashback.reward@ybl",
+  "note": "Collect request disguised as cashback; statement-style narration UPI/DR/<ref>/..."
+}
