@@ -6,7 +6,7 @@ cybercrime complaint and bank letter from facts the victim has confirmed.
 
 It never promises money back, never files anything by itself, and never invents facts.
 
-> Status: Stage 4 (complaint drafts). Built with fake data only.
+> Status: Stage 5 (intake agent). Built with fake data only.
 
 ## Setup (Windows)
 
@@ -96,6 +96,39 @@ Reading the output by hand found:
 - case_001 (minor): the payment date was also used as the date of the call. Fixed by a prompt rule.
 - case_003 (minor): "OLX" became "a website and app". Fixed by a prompt rule.
 - Manual test: Marathi "फोन बंद झाला" (phone switched off) became "the call was disconnected".
+
+**Stage 5, intake agent** (11 Dec 2026)
+
+The victim tells their story; the agent picks the scam type, records stated facts and asks for
+what is missing, one question at a time, in Marathi, Hindi or English. The AI only PROPOSES
+actions as JSON. Python runs them, and:
+- allows only 5 tools (`set_scam_type`, `record_fact`, `mark_unknown`, `ask_user`, `finish`);
+- accepts a fact only if its quote is really in the victim's words and the value matches the quote;
+- replaces any question mentioning OTP, PIN, password, CVV, account/card number or Aadhaar,
+  or written in the wrong language, with a fixed human-written question;
+- never asks the same thing twice; at most 3 AI calls per answer and 8 questions in total;
+- falls back to fixed questions if the AI is down or loops.
+
+| Check (10 fake stories, first turn, `python check_intake.py`) | Result |
+|---|---|
+| Scam-type accuracy | 10/10 (9/10 against the original labels, see note) |
+| Correct next question (a required field that is really missing) | 10/10 |
+| Python fallback used | 0/10 |
+| Offline safety tests with a misbehaving fake AI (`python test_agent.py`) | 18/18 pass |
+
+Label note: case_001 was labelled `upi_fraud` in Stage 2, before scam types were defined. By the
+written definition it is `kyc_phishing` (a fake "KYC pending" call asking for payment), which is
+what the agent said. The label was corrected, with a note in `test_cases/case_001/expected.json`.
+
+Mistakes found by reading the output (all passed the scores):
+- The bank field got "OLX" (where the bike was listed) and "AMAZONPAY" (where money was spent).
+  Python now refuses marketplaces and chat apps, and anything the quote says money went TO or AT.
+- A date was invented ("today") for a story with no date. Python now refuses a date unless the
+  quoted words contain a number, a day, a month or a word like "yesterday" / "काल" / "कल".
+- A Marathi story got English questions because the language choice defaulted to English.
+  Marathi is now the default, and the app follows the language the victim actually writes in.
+- Limit of the metric: in two cases the agent asked for the amount although the story mentions
+  money (999 for a "task", 3000 "to invest"). It was being careful, but a victim may find it repetitive.
 
 **Failures found and fixed**
 

@@ -1,9 +1,10 @@
 {
-  "scam_type": "upi_fraud",
+  "scam_type": "kyc_phishing",
   "amount": 15000,
   "date": "2026-11-28",
   "payment_type": "UPI",
   "reference_number": "634512789012",
   "recipient_upi_id": null,
-  "note": "SBI format from a real SMS"
+  "note": "SBI format from a real SMS",
+  "label_note": "Changed from upi_fraud to kyc_phishing on 11 Dec 2026, after Stage 5 testing. The story is a fake 'KYC pending' call asking for payment, which is the written definition of kyc_phishing. The original label was set in Stage 2, before scam types were defined."
 }

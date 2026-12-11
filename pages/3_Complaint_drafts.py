@@ -24,7 +24,7 @@ st.caption("Golden Hour prepares drafts only. You check them and submit them you
 
 # ---- 0. Confirmed facts from the details page ------------------------------
 if "confirmed_facts" not in st.session_state:
-    st.info("First confirm the transaction details on the **Extract details** page.")
+    st.info("First confirm the details on the **Extract details** or **Tell us what happened** page.")
     if st.button("For testing: load fake case_001"):
         expected = json.loads(Path("test_cases/case_001/expected.json").read_text(encoding="utf-8"))
         st.session_state.confirmed_facts = {
@@ -56,13 +56,17 @@ victim = VictimInfo(name=person["name"], phone=person["mobile"], account_digits=
 # ---- 2. What happened, in the victim's own words ---------------------------
 st.subheader("What happened")
 col1, col2 = st.columns(2)
+intake = st.session_state.get("intake", {})   # filled by the "Tell us what happened" page
+methods = ["", "Phone call", "Video call", "WhatsApp", "SMS", "Telegram", "Social media", "Website / app", "Other"]
+if intake.get("contact_method") and intake["contact_method"] not in methods:
+    methods.append(intake["contact_method"])
 incident = {
-    "contact_method": col1.selectbox("How did they contact you?",
-                                     ["", "Phone call", "Video call", "WhatsApp", "SMS", "Telegram",
-                                      "Social media", "Website / app", "Other"]),
-    "scammer_phone": col2.text_input("Their phone number (if any)"),
-    "links": st.text_input("Links or websites they sent (if any)"),
-    "story": st.text_area("In your own words: what happened? (Marathi, Hindi or English)", height=120),
+    "contact_method": col1.selectbox("How did they contact you?", methods,
+                                     index=methods.index(intake.get("contact_method", ""))),
+    "scammer_phone": col2.text_input("Their phone number (if any)", value=intake.get("scammer_phone", "")),
+    "links": st.text_input("Links or websites they sent (if any)", value=intake.get("links", "")),
+    "story": st.text_area("In your own words: what happened? (Marathi, Hindi or English)",
+                          value=intake.get("story", ""), height=120),
 }
 
 if st.button("Make the drafts", type="primary"):
