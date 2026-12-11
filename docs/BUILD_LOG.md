@@ -149,3 +149,32 @@ Failure notes, run 1:
 - Masking: a scammer's 10-digit phone number was hidden as an "account number". Mobile numbers are now skipped there.
 - Masking: "Reference No:" after "Mode: IMPS" was not recognised as a reference, so the UTR was hidden.
   A reference must now contain a digit, so the label search no longer swallows the next word.
+
+**Stage 6, run 2 after the fixes** (11 Dec 2026, `results/RESULTS.md`)
+
+| Metric | Run 1 | Run 2 |
+|---|---|---|
+| Extraction, each of 5 fields | 40/40 | 40/40 |
+| Data-leak rate | 0/122 | 0/120 |
+| Invented-fact rate (automatic) | 2/39, both false alarms | 0/39 |
+| Scam-type accuracy | 36/40 | 34/40 |
+| Correct next question | 40/40 | 37/40 |
+| Python fallback used | 0/40 | 3/40 |
+| Agent actions refused by Python | 17 | 4 |
+
+What changed and why:
+- Refusals fell from 17 to 4: amounts in words ("35 हजार", "4.8 lakh") are now accepted. The 4 left:
+  two invented dates refused correctly (stories say only "later" / "the next day"), one amount
+  and one scam-type quote refused (cases 027 and 033). The log did not record what the AI proposed,
+  so refused proposals are now logged with their value and quote for next time.
+- The 3 fallbacks (cases 008, 019, 032) made 0 AI calls: the AI did not answer (rate limit). Python
+  asked a safe fixed question in the right language, as designed, but scam type and "correct next
+  question" count these as misses. Fixed: per-minute limit errors (429) are now retried after
+  10 and 20 seconds.
+- case_023: the narrative "I did not give an OTP to anyone." was flagged as an admission. The check
+  now ignores negated sentences ("did not", "never", "no one") but still flags
+  "I never shared my PIN, but later I gave the OTP".
+- case_020 changed from `upi_fraud` (run 1) to `other` (run 2) with the same input and temperature 0:
+  results vary slightly between runs, so scores are estimates.
+- Still open: case_039 (sextortion followed by fake police, one type only), case_023 (several
+  debits per case), case_033 (scam-type quote refused twice; the next run's log will show why).

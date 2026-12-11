@@ -449,7 +449,12 @@ def run_turn(state: AgentState, victim_message: str | None = None, planner=gemin
                 accepted, message, stop = False, f"'{action.tool}' is not an allowed tool", False
             else:
                 accepted, message, stop = tool(state, action)
-            state.log.append(("  OK   " if accepted else "  REFUSED ") + f"{action.tool}: {message}")
+            detail = ""
+            if not accepted:   # keep what the AI proposed, so refusals can be studied later
+                proposed = {k: v for k, v in (("value", action.value), ("quote", action.quote),
+                                              ("question", action.question)) if v}
+                detail = " | proposed: " + "; ".join(f"{k}={str(v)[:60]!r}" for k, v in proposed.items())
+            state.log.append(("  OK   " if accepted else "  REFUSED ") + f"{action.tool}: {message}{detail}")
             if not accepted:
                 state.rejections.append(f"{action.tool}: {message}")
             if accepted and stop:

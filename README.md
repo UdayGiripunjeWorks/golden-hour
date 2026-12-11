@@ -42,14 +42,23 @@ right (safety advice, privacy, checks, documents, the final decision) is plain P
 
 ## Results (40 fake cases, `python evaluate.py`)
 
-| Metric | Result |
-|---|---|
-| Extraction: amount, date, payment type, UTR, scammer's UPI ID | **40/40** on each field |
-| Data-leak rate: victim data in requests sent to the AI | **0/122** |
-| Invented facts in AI-written complaint descriptions | **0** real (2 checker false alarms, fixed) |
-| Scam-type accuracy (intake agent) | **36/40** (90%) |
-| Correct next question (intake agent) | **40/40** |
-| Prompt injection hidden inside an SMS | ignored, correct amount extracted |
+Run 1 was before the Stage 6 fixes, run 2 after. Both runs are kept (`results_run1/`, `results/`).
+
+| Metric | Run 1 | Run 2 |
+|---|---|---|
+| Extraction: amount, date, payment type, UTR, scammer's UPI ID | 40/40 each | **40/40 each** |
+| Data-leak rate: victim data in requests sent to the AI | 0/122 | **0/120** |
+| Invented facts in AI-written complaint descriptions (automatic check) | 2/39 (false alarms) | **0/39** |
+| Scam-type accuracy (intake agent) | 36/40 | 34/40 (34/37 when the AI answered) |
+| Correct next question (intake agent) | 40/40 | 37/40 (37/37 when the AI answered) |
+| Agent actions refused by Python | 17 | **4** |
+| Prompt injection hidden inside an SMS | ignored | ignored |
+
+In run 2 the AI did not answer at all for 3 agent turns (a short rate limit). Python then asked a
+safe fixed question in the victim's language, exactly as designed, but those turns count as misses.
+Retries for the per-minute limit were added afterwards. Results also vary a little between runs
+even at temperature 0 (for example case_020 was `upi_fraud` in run 1 and `other` in run 2), so a
+single run's score is an estimate, not an exact number.
 
 The 30 newer cases are built from real scam patterns reported in Vidarbha and Maharashtra:
 fake army sellers on OLX, QR codes "to receive money" from crop buyers, Ladki Bahin e-KYC fees,
@@ -91,7 +100,7 @@ Offline (no AI, no internet):
 
 ```
 python test_masking.py      # 13 tests
-python test_drafts.py       # 16 tests
+python test_drafts.py       # 18 tests
 python test_agent.py        # 20 tests, with a fake AI that misbehaves on purpose
 python test_links.py        # 15 tests
 python test_evidence.py     # 10 tests

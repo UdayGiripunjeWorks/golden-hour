@@ -47,6 +47,10 @@ CHECKS = [
      find_invented_facts("Now they are asking for 10,000 more.", "आता ते अजून 10 हजार मागत आहेत") == []),
     ("Stage 6: '10 हजार' does not allow 20,000",
      any("20000" in p for p in find_invented_facts("They asked for 20,000.", "अजून 10 हजार मागत आहेत"))),
+    ("Stage 6 run 2: 'I did not give an OTP to anyone' is NOT flagged",
+     find_sensitive_claims("I did not give an OTP to anyone.") == []),
+    ("'I never shared my PIN, but later I gave the OTP' IS flagged",
+     len(find_sensitive_claims("I never shared my PIN, but later I gave the OTP.")) == 1),
     ("bank letter never promises recovery",
      "guarantee" not in bank_letter(FACTS, {}, "x").lower()
      and "will get" not in bank_letter(FACTS, {}, "x").lower()),

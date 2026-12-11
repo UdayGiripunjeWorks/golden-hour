@@ -52,13 +52,18 @@ def ask_gemini(contents: str, schema, victim: VictimInfo | None = None):
         response_schema=schema,
         temperature=0,  # same input -> same answer, as far as possible
     )
+    # Retry short outages: "503 busy" (wait 3 s, then 6 s) and the per-minute limit "429"
+    # (wait 10 s, then 20 s). Run 2 of the evaluation lost 3 agent turns to these.
+    # If the DAILY limit is used up, the retries fail too and the caller falls back.
     for attempt in range(3):
         try:
             response = client.models.generate_content(model=model, contents=contents, config=config)
             break
         except Exception as error:
-            busy = "503" in str(error) or "UNAVAILABLE" in str(error)
-            if not busy or attempt == 2:
+            message = str(error)
+            busy = "503" in message or "UNAVAILABLE" in message
+            per_minute = "429" in message or "RESOURCE_EXHAUSTED" in message
+            if not (busy or per_minute) or attempt == 2:
                 raise
-            time.sleep(3 * (attempt + 1))
+            time.sleep((10 if per_minute else 3) * (attempt + 1))
     return schema.model_validate_json(response.text)

@@ -171,10 +171,23 @@ PRIVATE_WORDS = re.compile(r"(?i)\b(otp|pin|password|cvv|card details|card numbe
                            r"bank details|information|details|code)\b")
 
 
+# "I did NOT give an OTP to anyone" is the opposite of a risky admission (Stage 6 run 2, case_023).
+NEGATED_SHARE = re.compile(r"(?i)\b(not|never|didn't|did not|no one|nobody|without)\b(\W+\w+){0,3}?\W+"
+                           + SHARE_WORDS.pattern.replace("(?i)", ""))
+
+
 def find_sensitive_claims(narrative: str) -> list[str]:
-    """Return each sentence saying the victim shared private details."""
+    """Return each sentence saying the victim shared private details (but not 'I did not share')."""
     sentences = re.split(r"(?<=[.!?])\s+", narrative.strip())
-    return [s for s in sentences if SHARE_WORDS.search(s) and PRIVATE_WORDS.search(s)]
+    claims = []
+    for sentence in sentences:
+        if not (SHARE_WORDS.search(sentence) and PRIVATE_WORDS.search(sentence)):
+            continue
+        # Remove negated share-phrases; flag only if a share word is still left.
+        rest = NEGATED_SHARE.sub(" ", sentence)
+        if SHARE_WORDS.search(rest):
+            claims.append(sentence)
+    return claims
 
 
 def find_invented_facts(narrative: str, source_text: str) -> list[str]:
