@@ -1,0 +1,8 @@
+{
+  "scam_type": "upi_fraud",
+  "amount": 5000,
+  "date": "2026-12-01",
+  "payment_type": "UPI",
+  "reference_number": "634377120945",
+  "recipient_upi_id": "rahultraders01@ybl"
+}

@@ -1,0 +1,9 @@
+{
+  "scam_type": "kyc_phishing",
+  "amount": 8750,
+  "date": "2026-12-08",
+  "payment_type": "CARD",
+  "reference_number": null,
+  "recipient_upi_id": null,
+  "note": "Card: no reference number"
+}

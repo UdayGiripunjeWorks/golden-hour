@@ -15,7 +15,7 @@ from google import genai
 load_dotenv()
 
 api_key = os.getenv("GEMINI_API_KEY")
-model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 # 2. Stop early with a clear message if the key is missing.
 if not api_key or api_key == "paste-your-key-here":

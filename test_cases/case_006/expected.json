@@ -1,0 +1,8 @@
+{
+  "scam_type": "job_task",
+  "amount": 999,
+  "date": "2026-12-03",
+  "payment_type": "UPI",
+  "reference_number": "634612345678",
+  "recipient_upi_id": "task.reward.job@okhdfcbank"
+}

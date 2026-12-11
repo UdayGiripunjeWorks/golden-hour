@@ -1,0 +1,9 @@
+{
+  "scam_type": "unclear",
+  "amount": 20000,
+  "date": null,
+  "payment_type": "UNKNOWN",
+  "reference_number": "63451278",
+  "recipient_upi_id": null,
+  "note": "Incomplete: no date, no bank, short reference"
+}

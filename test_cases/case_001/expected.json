@@ -1,0 +1,9 @@
+{
+  "scam_type": "upi_fraud",
+  "amount": 15000,
+  "date": "2026-11-28",
+  "payment_type": "UPI",
+  "reference_number": "634512789012",
+  "recipient_upi_id": null,
+  "note": "SBI format from a real SMS"
+}
