@@ -1,0 +1,5 @@
+# Streamlit settings for Golden Hour.
+
+[browser]
+# Don't send usage statistics to Streamlit. The app must never phone home.
+gatherUsageStats = false

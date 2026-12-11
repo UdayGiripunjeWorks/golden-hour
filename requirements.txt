@@ -3,3 +3,4 @@
 
 google-genai      # official Google library for calling Gemini
 python-dotenv     # reads the secret API key from the .env file
+streamlit         # builds the web page (Stage 1)
