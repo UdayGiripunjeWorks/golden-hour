@@ -14,3 +14,6 @@ __pycache__/
 
 # Real case evidence must never go to GitHub (fake test cases are fine)
 cases/
+
+# Local log of what was sent to Gemini (for the leak test). Never upload it.
+logs/

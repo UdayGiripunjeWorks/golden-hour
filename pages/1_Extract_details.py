@@ -1,47 +1,110 @@
 """
-Golden Hour - Stage 2 page: paste a bank SMS, let Gemini pull out the
-details, then the user checks and confirms every field.
+Golden Hour - transaction details page (Stages 2 and 3).
 
-Nothing here is used for a complaint until the user confirms it (rule 5).
+  SMS text or screenshot
+      -> (screenshot) local OCR with Tesseract, user can fix the text
+      -> masking: victim's details hidden, scammer's kept
+      -> leak check: refuse to send if anything sensitive is left
+      -> Gemini reads the MASKED text only
+      -> confirmation table: the user approves every key field
+
+Nothing is used for a complaint until the user confirms it (rule 5).
 """
 
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from PIL import Image
 
 from extraction import (CHECK, FIELD_LABELS, MISSING, REQUIRED_FIELDS,
-                        check_fields, extract_fields)
+                        LeakError, check_fields, extract_fields)
+from masking import VictimInfo, check_for_leaks, mask_text
 
 st.set_page_config(page_title="Golden Hour: details", layout="centered")
 st.title("Transaction details")
-st.warning("Prototype: paste **fake** SMS only. Hiding personal numbers comes in Stage 3.")
+st.warning("Prototype: use **fake** SMS and screenshots only.")
 
-# ---- 1. Get the SMS text ------------------------------------------------
-samples = sorted(Path("test_cases").glob("case_*/sms.txt"))
-choice = st.selectbox(
-    "Load a fake test SMS (or paste your own below)",
-    ["-"] + [path.parent.name for path in samples],
-)
-default_text = ""
-if choice != "-":
-    default_text = (Path("test_cases") / choice / "sms.txt").read_text(encoding="utf-8")
+# ---- 0. The victim's own details: used only to hide them -------------------
+with st.expander("Your own details (optional): used only to HIDE them, never sent"):
+    st.caption("Fill these in so your name, number and account never reach the AI.")
+    col1, col2 = st.columns(2)
+    victim = VictimInfo(
+        name=col1.text_input("Your name"),
+        phone=col2.text_input("Your mobile number"),
+        upi_id=col1.text_input("Your UPI ID"),
+        account_digits=col2.text_input("Last 4 digits of your account"),
+    )
 
-sms_text = st.text_area("Bank SMS", value=default_text, height=130)
+# ---- 1. Get the text: paste an SMS, or upload a screenshot -----------------
+sms_tab, screenshot_tab = st.tabs(["Paste SMS", "Upload screenshot"])
 
-if st.button("Extract details", type="primary", disabled=not sms_text.strip()):
-    with st.spinner("Reading the SMS..."):
+with sms_tab:
+    samples = sorted(Path("test_cases").glob("case_*/sms.txt"))
+    choice = st.selectbox("Load a fake test SMS (or paste your own below)",
+                          ["-"] + [path.parent.name for path in samples])
+    default_text = ""
+    if choice != "-":
+        default_text = (Path("test_cases") / choice / "sms.txt").read_text(encoding="utf-8")
+    sms_text = st.text_area("Bank SMS", value=default_text, height=130)
+
+with screenshot_tab:
+    upload = st.file_uploader("Payment screenshot (PNG or JPG). It is read on this laptop only.",
+                              type=["png", "jpg", "jpeg"])
+    ocr_text = ""
+    if upload is not None:
+        image = Image.open(upload)
+        st.image(image, width=280)
         try:
-            st.session_state.fields = extract_fields(sms_text)
-            st.session_state.sms_text = sms_text
-            st.session_state.pop("confirmed_facts", None)
+            from ocr import read_image   # imported here so the SMS tab works even without Tesseract
+            with st.spinner("Reading the screenshot on this laptop..."):
+                result = read_image(image)
         except Exception as error:
-            if "503" in str(error) or "UNAVAILABLE" in str(error):
-                st.error("Gemini is busy right now. Try again in a minute.")
+            st.error(f"Could not run Tesseract: {error}")
+            result = None
+        if result is not None:
+            if result.is_clear:
+                st.success(f"Read {result.word_count} words (confidence {result.confidence:.0f}%).")
             else:
-                st.error(f"Could not read the SMS: {error}")
+                st.error(result.reason + f" (confidence {result.confidence:.0f}%)")
+            ocr_text = st.text_area("Text found in the screenshot. Fix any mistakes before continuing.",
+                                    value=result.text, height=200, key=f"ocr_{upload.name}")
 
-# ---- 2. Confirmation table ---------------------------------------------
+source_text = ocr_text if ocr_text.strip() else sms_text
+if upload is not None and ocr_text.strip() and sms_text.strip():
+    st.info("Using the **screenshot** text. Remove the screenshot to use the pasted SMS instead.")
+
+# ---- 2. Mask, and show exactly what would be sent --------------------------
+if source_text.strip():
+    masked, found = mask_text(source_text, victim)
+    leaks = check_for_leaks(masked, victim)
+
+    st.subheader("What the AI will see")
+    st.caption("Only this text leaves the laptop. Your details are replaced by [labels].")
+    st.code(masked, language=None, wrap_lines=True)
+    if found:
+        kinds = sorted({kind for kind, _ in found})
+        st.caption("Hidden: " + ", ".join(f"{kind.lower().replace('_', ' ')}" for kind in kinds))
+    if leaks:
+        st.error("Not safe to send: " + "; ".join(leaks) + ". Fix the text above first.")
+
+    if st.button("Extract details", type="primary", disabled=bool(leaks)):
+        with st.spinner("Reading the details..."):
+            try:
+                st.session_state.fields = extract_fields(masked, victim)
+                st.session_state.sms_text = masked
+                st.session_state.pop("confirmed_facts", None)
+            except LeakError as error:
+                st.error(str(error))
+            except Exception as error:
+                if "503" in str(error) or "UNAVAILABLE" in str(error):
+                    st.error("Gemini is busy right now. Try again in a minute.")
+                elif "429" in str(error):
+                    st.error("Today's free AI limit is used up. Try again later.")
+                else:
+                    st.error(f"Could not read the text: {error}")
+
+# ---- 3. Confirmation table --------------------------------------------------
 if "fields" in st.session_state:
     fields = st.session_state.fields
     results = check_fields(fields, st.session_state.sms_text)
@@ -64,7 +127,6 @@ if "fields" in st.session_state:
         key=f"editor_{hash(st.session_state.sms_text)}",
     )
 
-    # Read back what the user typed, and re-check the edited values.
     new_fields = {f: (v.strip() or None) for f, v in zip(FIELD_LABELS, edited["Value"])}
     if new_fields != fields:
         st.session_state.fields = new_fields
@@ -85,7 +147,7 @@ if "fields" in st.session_state:
 
     if st.button("Save confirmed details", disabled=bool(missing or unticked)):
         st.session_state.confirmed_facts = {
-            f: {"value": new_fields[f], "source": "sms", "confirmed_by_user": bool(ticked[f])}
+            f: {"value": new_fields[f], "source": "sms or screenshot", "confirmed_by_user": bool(ticked[f])}
             for f in FIELD_LABELS if new_fields.get(f)
         }
 

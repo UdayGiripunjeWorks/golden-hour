@@ -4,3 +4,8 @@
 google-genai      # official Google library for calling Gemini
 python-dotenv     # reads the secret API key from the .env file
 streamlit         # builds the web page (Stage 1)
+pytesseract       # talks to Tesseract OCR, which runs on this laptop (Stage 3)
+pillow            # opens and prepares images (Stage 3)
+
+# Also needed, installed separately: Tesseract OCR for Windows (UB Mannheim build)
+# with the Hindi and Marathi language packs.

@@ -14,9 +14,10 @@ import time
 from pathlib import Path
 
 from extraction import extract_fields, normalise
+from masking import mask_text
 
 FIELDS = ["amount", "date", "payment_type", "reference_number", "recipient_upi_id"]
-WAIT_SECONDS = 15        # pause between cases: the free tier allows only a few calls per minute
+WAIT_SECONDS = 5         # pause between cases: Flash-Lite's free tier allows 15 calls a minute
 RATE_LIMIT_WAIT = 60     # after a "too many requests" error, wait a full minute
 
 
@@ -33,10 +34,11 @@ def same(field, got, expected):
 
 
 def run_case(sms):
-    """Try up to 3 times. Return the fields, or None if Gemini kept refusing."""
+    """Mask, then try up to 3 times. Return the fields, or None if Gemini kept refusing."""
+    masked, _ = mask_text(sms)     # same path as the app: nothing unmasked is sent
     for attempt in range(1, 4):
         try:
-            return extract_fields(sms)
+            return extract_fields(masked)
         except Exception as error:
             message = str(error)
             if "429" in message or "RESOURCE_EXHAUSTED" in message:
