@@ -52,6 +52,7 @@ with screenshot_tab:
     upload = st.file_uploader("Payment screenshot (PNG or JPG). It is read on this laptop only.",
                               type=["png", "jpg", "jpeg"])
     ocr_text = ""
+    ocr_unclear_and_unedited = False
     if upload is not None:
         image = Image.open(upload)
         st.image(image, width=280)
@@ -69,6 +70,9 @@ with screenshot_tab:
                 st.error(result.reason + f" (confidence {result.confidence:.0f}%)")
             ocr_text = st.text_area("Text found in the screenshot. Fix any mistakes before continuing.",
                                     value=result.text, height=200, key=f"ocr_{upload.name}")
+            # A blurry picture gives garbled text. Never let the AI guess from it:
+            # block Extract until the user uploads a clearer image or fixes the text by hand.
+            ocr_unclear_and_unedited = (not result.is_clear) and ocr_text.strip() == result.text.strip()
 
 source_text = ocr_text if ocr_text.strip() else sms_text
 if upload is not None and ocr_text.strip() and sms_text.strip():
@@ -87,8 +91,11 @@ if source_text.strip():
         st.caption("Hidden: " + ", ".join(f"{kind.lower().replace('_', ' ')}" for kind in kinds))
     if leaks:
         st.error("Not safe to send: " + "; ".join(leaks) + ". Fix the text above first.")
+    if ocr_unclear_and_unedited:
+        st.error("The screenshot text is unclear, so it will not be sent. "
+                 "Upload a clearer screenshot, or correct the text above by hand.")
 
-    if st.button("Extract details", type="primary", disabled=bool(leaks)):
+    if st.button("Extract details", type="primary", disabled=bool(leaks) or ocr_unclear_and_unedited):
         with st.spinner("Reading the details..."):
             try:
                 st.session_state.fields = extract_fields(masked, victim)

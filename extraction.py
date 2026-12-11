@@ -13,6 +13,7 @@ So every field ends in a confirmation table that the user approves.
 import json
 import os
 import re
+import time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -107,15 +108,23 @@ def extract_fields(masked_text: str, victim: VictimInfo | None = None) -> dict:
     _log_request(model, contents)
 
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    response = client.models.generate_content(
-        model=model,
-        contents=contents,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=Transaction,
-            temperature=0,  # same input -> same answer, as far as possible
-        ),
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=Transaction,
+        temperature=0,  # same input -> same answer, as far as possible
     )
+
+    # "503 busy" spikes usually pass within seconds: retry twice (after 3 s, then 6 s)
+    # so a panicking user doesn't have to. Any other error is raised straight away.
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(model=model, contents=contents, config=config)
+            break
+        except Exception as error:
+            busy = "503" in str(error) or "UNAVAILABLE" in str(error)
+            if not busy or attempt == 2:
+                raise
+            time.sleep(3 * (attempt + 1))
     transaction = Transaction.model_validate_json(response.text)
 
     # Turn everything into strings so the table can show and edit them.
