@@ -10,21 +10,13 @@ UTR has 12 digits; only the user can confirm it is the RIGHT 12 digits.
 So every field ends in a confirmation table that the user approves.
 """
 
-import json
-import os
 import re
-import time
-from datetime import date, datetime
-from pathlib import Path
+from datetime import date
 
-from dotenv import load_dotenv
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 
-from masking import VictimInfo, check_for_leaks
-
-load_dotenv()
+from gemini_client import LeakError, ask_gemini  # noqa: F401  (LeakError is used by the app page)
+from masking import VictimInfo
 
 # --------------------------------------------------------------------------
 # 1. What we want back from Gemini (a "schema").
@@ -77,55 +69,12 @@ SMS:
 """
 
 
-class LeakError(Exception):
-    """Raised when text still contains victim data. Nothing is sent."""
-
-
-REQUEST_LOG = Path("logs") / "api_requests.log"
-
-
-def _log_request(model: str, contents: str) -> None:
-    """Keep a local copy of EXACTLY what was sent, so leak_test.py can audit it."""
-    REQUEST_LOG.parent.mkdir(exist_ok=True)
-    entry = {"time": datetime.now().isoformat(timespec="seconds"), "model": model, "contents": contents}
-    with REQUEST_LOG.open("a", encoding="utf-8") as log:
-        log.write(json.dumps(entry, ensure_ascii=False) + "\n")
-
-
 def extract_fields(masked_text: str, victim: VictimInfo | None = None) -> dict:
     """
     Send ALREADY-MASKED text to Gemini and get back a dict of field -> string (or None).
-
-    This is the only function that talks to Gemini, so the leak check lives here:
-    if anything sensitive is still in the text, it refuses to send.
+    The leak check, request log and retries live in gemini_client.ask_gemini().
     """
-    problems = check_for_leaks(masked_text, victim)
-    if problems:
-        raise LeakError("Not sent, because " + "; ".join(problems))
-
-    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-    contents = PROMPT.format(sms=masked_text)
-    _log_request(model, contents)
-
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    config = types.GenerateContentConfig(
-        response_mime_type="application/json",
-        response_schema=Transaction,
-        temperature=0,  # same input -> same answer, as far as possible
-    )
-
-    # "503 busy" spikes usually pass within seconds: retry twice (after 3 s, then 6 s)
-    # so a panicking user doesn't have to. Any other error is raised straight away.
-    for attempt in range(3):
-        try:
-            response = client.models.generate_content(model=model, contents=contents, config=config)
-            break
-        except Exception as error:
-            busy = "503" in str(error) or "UNAVAILABLE" in str(error)
-            if not busy or attempt == 2:
-                raise
-            time.sleep(3 * (attempt + 1))
-    transaction = Transaction.model_validate_json(response.text)
+    transaction = ask_gemini(PROMPT.format(sms=masked_text), Transaction, victim)
 
     # Turn everything into strings so the table can show and edit them.
     result = {}

@@ -122,10 +122,12 @@ class _Masker:
 
     def result(self):
         counts, found, out, last = {}, [], [], 0
+        self.mapping = {}   # placeholder -> original; stays on the laptop
         for start, end, label in sorted(self.spans):
             counts[label] = counts.get(label, 0) + 1
             placeholder = f"[{label}_{counts[label]}]"
             found.append((label, placeholder))
+            self.mapping[placeholder] = self.text[start:end]
             out.append(self.text[last:start])
             out.append(placeholder)
             last = end
@@ -133,10 +135,14 @@ class _Masker:
         return "".join(out), found
 
 
-def mask_text(text: str, victim: VictimInfo | None = None):
+def mask_text(text: str, victim: VictimInfo | None = None, return_mapping: bool = False):
     """
     Return (masked_text, found), where found lists (kind, placeholder) for
-    everything that was hidden. The original values are never returned.
+    everything that was hidden.
+
+    With return_mapping=True, also return {placeholder: original}, so text that
+    comes BACK from the AI can be filled in again on the laptop (see unmask).
+    The mapping must never be sent anywhere.
     """
     victim = victim or VictimInfo()
     text = text.translate(DEVANAGARI_DIGITS)
@@ -212,7 +218,17 @@ def mask_text(text: str, victim: VictimInfo | None = None):
         if match.group(1).split()[0].lower() not in NOT_NAMES:
             m.add(*match.span(1), "NAME")
 
-    return m.result()
+    masked, found = m.result()
+    if return_mapping:
+        return masked, found, m.mapping
+    return masked, found
+
+
+def unmask(text: str, mapping: dict) -> str:
+    """Put the original values back into text, on the laptop only."""
+    for placeholder, original in mapping.items():
+        text = text.replace(placeholder, original)
+    return text
 
 
 # ---------------------------------------------------------------------------

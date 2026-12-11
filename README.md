@@ -6,7 +6,7 @@ cybercrime complaint and bank letter from facts the victim has confirmed.
 
 It never promises money back, never files anything by itself, and never invents facts.
 
-> Status: Stage 3 (screenshots, local OCR, masking). Built with fake data only.
+> Status: Stage 4 (complaint drafts). Built with fake data only.
 
 ## Setup (Windows)
 
@@ -71,6 +71,31 @@ How privacy works:
 - `extract_fields()` is the only function that calls Gemini; it refuses to send if a leak check fails,
   and logs every request locally so `leak_test.py` can audit it.
 - Known limit: a name without a label (e.g. "From: Ramesh Patil") is only hidden if the user types it in.
+
+**Stage 4, complaint drafts** (11 Dec 2026)
+
+Documents (cybercrime.gov.in sheet, bank letter, evidence checklist) are fixed templates filled
+by Python with confirmed facts only; unknown fields say "not provided". AI writes only the short
+incident description, from the victim's own words (masked first, unmasked on the laptop).
+
+| Check | Result |
+|---|---|
+| Invented-fact rate, automatic check of numbers, UPI IDs and links (10 fake stories, `python check_drafts.py`) | **0/10** |
+| Meaning errors found by reading the 10 paragraphs | 1 serious, 2 minor (below) |
+| Data-leak rate, all requests so far (`python leak_test.py`) | **0/39** |
+| Offline tests (`python test_drafts.py`) | 13/13 pass |
+
+The automatic check cannot catch a wrong meaning, so the victim must approve the description.
+Reading the output by hand found:
+- case_009 (serious): the AI added "which I provided" about the card details and OTP. The victim
+  never said that, and it could weaken their dispute with the bank. A prompt rule forbidding this
+  did NOT stop it (next run: "I followed their instructions and shared the information"). So Python
+  now flags every sentence saying the victim shared private details (OTP, PIN, card details...),
+  and the documents stay hidden until the victim deletes it or confirms it is true.
+  On the 10 real AI paragraphs this flag caught case_009 and nothing else.
+- case_001 (minor): the payment date was also used as the date of the call. Fixed by a prompt rule.
+- case_003 (minor): "OLX" became "a website and app". Fixed by a prompt rule.
+- Manual test: Marathi "फोन बंद झाला" (phone switched off) became "the call was disconnected".
 
 **Failures found and fixed**
 
